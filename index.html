@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>ComM3U - Gerador M3U Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-1: #050507;
+    --bg-2: #0f111a;
+    --cyan: #00e5ff;
+    --purple: #8a2be2;
+    --green: #00ff88;
+    --text: #e6eef8;
+    --muted: #94a3b8;
+    --card: rgba(17, 19, 29, 0.7);
+    --border: rgba(255, 255, 255, 0.08);
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-1);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+        radial-gradient(1200px 800px at 50% -10%, #0f111a 0%, #050507 60%),
+        radial-gradient(800px 600px at 85% 90%, rgba(138, 43, 226, 0.18), transparent 60%),
+        radial-gradient(800px 600px at 15% 90%, rgba(0, 229, 255, 0.16), transparent 60%);
+    z-index: -2;
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: -1;
+    opacity: 0.3;
+}
+
+.app {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+}
+
+.card {
+    width: 100%;
+    background: var(--card);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 36px 28px 32px;
+    box-shadow: 
+        0 0 0 1px rgba(255,255,255,0.02) inset,
+        0 20px 60px rgba(0,0,0,0.6),
+        0 0 120px rgba(138,43,226,0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 28px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(0,229,255,0.6), rgba(138,43,226,0.6), transparent 50%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.logo {
+    font-size: clamp(2.8rem, 9vw, 3.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 0;
+    background: linear-gradient(90deg, var(--cyan) 0%, #7b5cff 45%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(0,229,255,0.35)) drop-shadow(0 0 36px rgba(138,43,226,0.25));
+    position: relative;
+}
+
+.subtitle {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.field {
+    position: relative;
+}
+
+.field label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+}
+
+.input {
+    width: 100%;
+    min-height: 52px;
+    background: #080a12;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.25s ease;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+}
+
+.input::placeholder {
+    color: #475569;
+    letter-spacing: 0.15em;
+}
+
+.input:focus {
+    border-color: var(--cyan);
+    box-shadow: 
+        0 0 0 3px rgba(0,229,255,0.12),
+        0 0 24px rgba(0,229,255,0.25),
+        inset 0 1px 2px rgba(0,0,0,0.4),
+        inset 0 0 12px rgba(0,229,255,0.05);
+    background: #070911;
+}
+
+.input.error {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12), 0 0 20px rgba(239,68,68,0.2);
+    animation: shake 0.36s ease;
+}
+
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-4px); }
+    40%,80% { transform: translateX(4px); }
+}
+
+.btn-generate {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 26px;
+    position: relative;
+    background: linear-gradient(180deg, rgba(0,229,255,0.12), rgba(0,229,255,0.04));
+    border: 1.5px solid rgba(0,229,255,0.55);
+    border-radius: 16px;
+    color: var(--cyan);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 
+        0 0 20px rgba(0,229,255,0.28),
+        0 0 40px rgba(0,229,255,0.14),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: pulse 2.6s ease-in-out infinite;
+}
+
+.btn-generate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.8s ease;
+}
+
+.btn-generate:hover {
+    transform: translateY(-1px);
+    box-shadow: 
+        0 0 28px rgba(0,229,255,0.4),
+        0 0 60px rgba(0,229,255,0.22),
+        0 0 80px rgba(138,43,226,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    filter: brightness(1.08);
+}
+
+.btn-generate:hover::before {
+    transform: translateX(100%);
+}
+
+.btn-generate:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(0,229,255,0.28), 0 0 40px rgba(0,229,255,0.14), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    50% {
+        box-shadow: 0 0 32px rgba(0,229,255,0.45), 0 0 64px rgba(0,229,255,0.24), 0 0 90px rgba(138,43,226,0.18), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+}
+
+.result {
+    margin-top: 28px;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transform: translateY(8px);
+    transition: all 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.result.show {
+    opacity: 1;
+    max-height: 200px;
+    transform: translateY(0);
+}
+
+.result-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+}
+
+.result-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.output {
+    flex: 1;
+    min-height: 48px;
+    background: #05070c;
+    border: 1.5px solid rgba(0,229,255,0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #7dd3fc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    outline: none;
+    overflow-x: auto;
+    white-space: nowrap;
+    box-shadow: inset 0 0 12px rgba(0,229,255,0.06), 0 0 18px rgba(0,229,255,0.12);
+}
+
+.output::-webkit-scrollbar {
+    height: 4px;
+}
+.output::-webkit-scrollbar-thumb {
+    background: rgba(0,229,255,0.3);
+    border-radius: 2px;
+}
+
+.btn-copy {
+    min-height: 48px;
+    padding: 0 18px;
+    background: rgba(6,9,15,0.9);
+    border: 1.5px solid rgba(0,229,255,0.45);
+    border-radius: 12px;
+    color: var(--cyan);
+    font-weight: 600;
+    font-size: 0.93rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 14px rgba(0,229,255,0.18);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-copy:hover {
+    background: rgba(0,229,255,0.1);
+    box-shadow: 0 0 24px rgba(0,229,255,0.32);
+    transform: translateY(-1px);
+}
+
+.btn-copy:active {
+    transform: translateY(0);
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.action-btn {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(0,255,136,0.1), rgba(0,255,136,0.04));
+    border: 1.5px solid rgba(0,255,136,0.45);
+    border-radius: 14px;
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.24s ease;
+    box-shadow: 0 0 14px rgba(0,255,136,0.16), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, rgba(0,255,136,0.16), rgba(0,255,136,0.06));
+    box-shadow: 0 0 24px rgba(0,255,136,0.28), 0 0 40px rgba(0,255,136,0.12);
+    filter: brightness(1.05);
+}
+
+.action-btn:active {
+    transform: translateY(0);
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(120%);
+    background: rgba(8, 10, 16, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0,229,255,0.45);
+    color: var(--cyan);
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    box-shadow: 0 0 28px rgba(0,229,255,0.28), 0 12px 40px rgba(0,0,0,0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.footer-glow {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 80px;
+    background: radial-gradient(ellipse, rgba(0,229,255,0.15), transparent 70%);
+    filter: blur(20px);
+    pointer-events: none;
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 16px;
+        align-items: flex-start;
+        padding-top: 40px;
+    }
+    
+    .card {
+        padding: 28px 20px 26px;
+        border-radius: 24px;
+    }
+    
+    .actions {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    
+    .btn-copy {
+        padding: 0 14px;
+        font-size: 0.88rem;
+    }
+    
+    .output {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .actions {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <div class="card">
+        <div class="header">
+            <h1 class="logo">ComM3U</h1>
+            <p class="subtitle">Gerador M3U Plus</p>
+        </div>
+
+        <div class="form">
+            <div class="field">
+                <label for="username">Usuário:</label>
+                <input id="username" class="input" type="text" placeholder="*******" autocomplete="username" spellcheck="false">
+            </div>
+            <div class="field">
+                <label for="password">Senha:</label>
+                <input id="password" class="input" type="password" placeholder="*******" autocomplete="current-password" spellcheck="false">
+            </div>
+        </div>
+
+        <button id="generate" class="btn-generate" type="button">
+            <span style="font-size:1.2em;">♻</span> Gerar
+        </button>
+
+        <div id="result" class="result">
+            <div class="result-label">🔗 Link</div>
+            <div class="result-row">
+                <input id="output" class="output" type="text" readonly>
+                <button id="copy" class="btn-copy" type="button">Copiar 📑</button>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a class="action-btn" href="https://zipa.la/Pluslogin" target="_blank" rel="noopener">
+                🔐 Login
+            </a>
+            <a class="action-btn" href="https://zipa.la/Pluslist" target="_blank" rel="noopener">
+                🎞 Playlist
+            </a>
+        </div>
+
+        <div class="footer-glow"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast">Link copiado!</div>
+
+<script>
+(function() {
+    const $ = (id) => document.getElementById(id);
+    const username = $('username');
+    const password = $('password');
+    const generateBtn = $('generate');
+    const resultBox = $('result');
+    const output = $('output');
+    const copyBtn = $('copy');
+    const toast = $('toast');
+
+    const TEMPLATE = 'http://y1y8x7w6v5u4t3s2r1q0p9o8n7m6l5k4j3i2h1g0.ttjmemnvpdsmcfvnmdkvmsdfvlefnslsdeakfnek.click/get.php?username=*******&password=*******&type=m3u_plus&output=ts';
+
+    function showToast(msg = 'Link copiado!') {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function vibrate() {
+        if (navigator.vibrate) navigator.vibrate(10);
+    }
+
+    function generateLink() {
+        const u = username.value.trim();
+        const p = password.value.trim();
+        
+        let hasError = false;
+        username.classList.remove('error');
+        password.classList.remove('error');
+
+        if (!u) {
+            username.classList.add('error');
+            hasError = true;
+        }
+        if (!p) {
+            password.classList.add('error');
+            hasError = true;
+        }
+
+        if (hasError) {
+            vibrate();
+            showToast('Preencha usuário e senha');
+            if (!u) username.focus();
+            else password.focus();
+            return;
+        }
+
+        const url = `http://y1y8x7w6v5u4t3s2r1q0p9o8n7m6l5k4j3i2h1g0.ttjmemnvpdsmcfvnmdkvmsdfvlefnslsdeakfnek.click/get.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}&type=m3u_plus&output=ts`;
+        
+        output.value = url;
+        resultBox.classList.add('show');
+        
+        // subtle feedback
+        generateBtn.style.transform = 'scale(0.98)';
+        setTimeout(() => { generateBtn.style.transform = ''; }, 120);
+        
+        vibrate();
+        
+        // Auto-select on desktop for convenience
+        setTimeout(() => {
+            output.focus();
+            output.select();
+            output.setSelectionRange(0, 9999);
+        }, 300);
+    }
+
+    async function copyLink() {
+        const text = output.value;
+        if (!text) return;
+        
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Link copiado!');
+            vibrate();
+        } catch (err) {
+            // fallback
+            output.focus();
+            output.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link copiado!');
+            } catch(e) {
+                showToast('Não foi possível copiar');
+            }
+        }
+        
+        copyBtn.style.transform = 'scale(0.96)';
+        setTimeout(() => copyBtn.style.transform = '', 150);
+    }
+
+    generateBtn.addEventListener('click', generateLink);
+    copyBtn.addEventListener('click', copyLink);
+
+    [username, password].forEach(input => {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateLink();
+            }
+        });
+        
+        input.addEventListener('input', () => {
+            input.classList.remove('error');
+        });
+    });
+
+    // auto-focus first field
+    setTimeout(() => username.focus(), 300);
+
+    // prevent zoom on iOS double tap
+    let lastTouch = 0;
+    document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouch < 300) e.preventDefault();
+        lastTouch = now;
+    }, { passive: false });
+})();
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
