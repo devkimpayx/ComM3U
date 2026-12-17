@@ -3,89 +3,455 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050507">
-<title>ComM3U - Gerador de link</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>ComM3U — Gerador de Link M3U</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#050507;--cyan:#00e5ff;--purple:#8a2be2;--green:#00ff88;--text:#e6eef8;--muted:#94a3b8;--border:rgba(255,255,255,.08)}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(1200px 800px at 50% -10%,#0f111a 0%,#050507 60%),radial-gradient(800px 600px at 85% 90%,rgba(138,43,226,.18),transparent 60%),radial-gradient(800px 600px at 15% 90%,rgba(0,229,255,.16),transparent 60%);z-index:-2}
-body:after{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:40px 40px;z-index:-1;opacity:.3}
-.app{width:100%;max-width:480px}.card{background:rgba(17,19,29,.82);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border:1px solid var(--border);border-radius:28px;padding:36px 28px 30px;box-shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 20px 60px rgba(0,0,0,.6),0 0 120px rgba(138,43,226,.08);position:relative;overflow:hidden}
-.card:before{content:"";position:absolute;inset:-1px;border-radius:28px;padding:1px;background:linear-gradient(135deg,rgba(0,229,255,.6),rgba(138,43,226,.6),transparent 50%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.4;pointer-events:none}
-.header{text-align:center;margin-bottom:30px;position:relative}.logo{font-size:clamp(2.8rem,9vw,3.75rem);font-weight:800;letter-spacing:-.03em;line-height:1;background:linear-gradient(90deg,var(--cyan),#7b5cff 45%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,229,255,.35)) drop-shadow(0 0 36px rgba(138,43,226,.25))}.subtitle{margin-top:9px;color:var(--muted);font-size:.96rem;font-weight:500;letter-spacing:.02em}
-.form{display:flex;flex-direction:column;gap:18px;position:relative}.field label{display:block;font-size:.9rem;font-weight:600;color:#cbd5e1;margin-bottom:8px}.input{width:100%;min-height:52px;background:#080a12;border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;color:var(--text);font-size:1rem;font-family:inherit;outline:none;transition:.2s;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}.input::placeholder{color:#64748b}.input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.12),0 0 24px rgba(0,229,255,.18);background:#070911}.btn{width:100%;min-height:54px;margin-top:8px;border:0;border-radius:14px;background:linear-gradient(100deg,#00cce5,#7b5cff 70%,#8a2be2);color:white;font:700 1rem Inter, sans-serif;cursor:pointer;transition:transform .15s,filter .15s;box-shadow:0 8px 24px rgba(0,229,255,.16)}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:active{transform:translateY(0)}
-.result{display:none;margin-top:22px;padding:16px;border:1px solid rgba(0,229,255,.22);border-radius:16px;background:rgba(0,229,255,.045);position:relative}.result.show{display:block}.result-title{font-size:.88rem;font-weight:700;color:var(--green);margin-bottom:10px}.output{width:100%;min-height:74px;resize:vertical;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#080a12;color:#cbd5e1;padding:11px;font: .82rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.copy{display:block;min-width:220px;min-height:54px;margin:14px auto 0;border:1px solid rgba(0,229,255,.4);border-radius:12px;background:rgba(0,229,255,.1);color:var(--cyan);font:700 1rem Inter,sans-serif;padding:0 24px;cursor:pointer;transition:background .2s,transform .15s}.copy:hover{background:rgba(0,229,255,.18);transform:translateY(-1px)}.open-link{display:block;margin-top:12px;color:var(--cyan);font-size:.88rem;text-decoration:none;overflow-wrap:anywhere}.open-link:hover{text-decoration:underline}.notice{margin-top:21px;padding-top:17px;border-top:1px solid var(--border);color:#94a3b8;font-size:.78rem;line-height:1.55}.notice strong{color:#cbd5e1}.status{min-height:1.2em;margin-top:8px;color:var(--green);font-size:.82rem}
-@media(max-width:420px){body{padding:14px}.card{padding:30px 21px 24px;border-radius:23px}}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#050507;
+  --card:#121217;
+  --field:#0c0c10;
+  --border:#26262f;
+  --text:#ececf2;
+  --muted:#8f8f9d;
+  --cyan:#22d3ee;
+  --purple:#a855f7;
+  --neon:#00ff9d;
+  --danger:#ff5470;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  display:flex;
+  min-height:100vh;
+  padding:20px 14px 40px;
+}
+/* brilho suave no fundo */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 300px at 50% 0%,rgba(34,211,238,.07),transparent 70%),
+    radial-gradient(600px 300px at 50% 100%,rgba(168,85,247,.06),transparent 70%);
+}
+
+.app{width:100%;max-width:420px;margin:auto;position:relative;z-index:1}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:26px 24px 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+
+/* ===== botões discretos do topo ===== */
+.topbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}
+.ghost{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:8px 14px;border-radius:10px;font-size:.85rem;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:6px;
+}
+.ghost:hover{color:var(--text);border-color:#3a3a46;background:rgba(255,255,255,.03)}
+
+/* ===== logo ===== */
+.logo{
+  font-size:2.6rem;font-weight:800;text-align:center;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(34,211,238,.25));
+}
+.subtitle{text-align:center;color:var(--muted);font-size:.9rem;margin:6px 0 22px}
+
+/* ===== servidor atual ===== */
+.server-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:10px 12px;margin-bottom:20px;font-size:.8rem;
+}
+.server-box .tag{color:var(--muted);white-space:nowrap}
+.server-box .url{
+  flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--cyan);font-family:ui-monospace,monospace;
+}
+.server-box button{
+  background:none;border:none;color:var(--muted);font-size:.75rem;
+  cursor:pointer;text-decoration:underline;white-space:nowrap;
+}
+.server-box button:hover{color:var(--text)}
+
+/* ===== campos ===== */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:7px}
+.input-wrap{position:relative}
+input{
+  width:100%;background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:13px 14px;color:var(--text);
+  font-size:.95rem;outline:none;transition:.2s;
+}
+input::placeholder{color:#5a5a66}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+input.error{border-color:var(--danger);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#password{padding-right:44px}
+.eye{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;
+}
+
+/* ===== botão GERAR verde neon ===== */
+.btn-neon{
+  width:100%;padding:15px;border:none;border-radius:14px;
+  background:var(--neon);color:#02150c;font-size:1.05rem;font-weight:700;
+  cursor:pointer;transition:.25s;margin-top:4px;
+  box-shadow:0 0 20px rgba(0,255,157,.35),0 4px 24px rgba(0,0,0,.4);
+}
+.btn-neon:hover{background:#4dffb8;box-shadow:0 0 32px rgba(0,255,157,.55)}
+.btn-neon:active{transform:scale(.98)}
+
+/* ===== resultado ===== */
+.result{margin-top:18px;display:none;animation:fadeUp .35s ease}
+.result.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.result label{font-size:.85rem;font-weight:600;display:block;margin-bottom:7px}
+.link-box{
+  background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.link-text{
+  font-family:ui-monospace,monospace;font-size:.78rem;color:var(--neon);
+  word-break:break-all;line-height:1.5;max-height:110px;overflow-y:auto;
+  text-decoration:none;
+}
+.link-text:hover{text-decoration:underline}
+.btn-copy{
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);
+  color:var(--cyan);padding:9px;border-radius:10px;cursor:pointer;
+  font-size:.85rem;font-weight:600;transition:.2s;
+}
+.btn-copy:hover{background:rgba(34,211,238,.2)}
+
+/* ===== apoio ===== */
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0 18px}
+.support-title{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.btc{
+  width:100%;background:var(--field);border:1px solid var(--border);
+  border-radius:12px;padding:11px;color:#b18cff;cursor:pointer;
+  font-family:ui-monospace,monospace;font-size:.75rem;
+  word-break:break-all;transition:.2s;
+}
+.btc:hover{border-color:#7c5cff;box-shadow:0 0 16px rgba(124,92,255,.2)}
+
+/* ===== modais ===== */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(4px);display:none;
+  align-items:center;justify-content:center;padding:16px;z-index:50;
+}
+.modal.open{display:flex}
+.modal-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;width:100%;max-width:400px;padding:22px;
+  animation:pop .25s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-head h2{font-size:1.05rem}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.btn-small{
+  background:var(--cyan);border:none;color:#04222a;font-weight:700;
+  padding:0 18px;border-radius:12px;cursor:pointer;font-size:.85rem;
+}
+.btn-small:hover{filter:brightness(1.1)}
+
+.server-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.server-item{
+  display:flex;align-items:center;gap:10px;background:var(--field);
+  border:1px solid var(--border);border-radius:12px;padding:11px 12px;
+  cursor:pointer;transition:.2s;font-size:.8rem;
+}
+.server-item:hover{border-color:var(--cyan)}
+.server-item.active{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,157,.15)}
+.server-item .dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0}
+.server-item.active .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+.server-item .s-url{flex:1;font-family:ui-monospace,monospace;word-break:break-all}
+.server-item.active .s-url{color:var(--neon)}
+.server-item .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+.server-item .del:hover{color:var(--danger)}
+
+/* ===== toast ===== */
+#toast{
+  position:fixed;bottom:26px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:#1c1c24;border:1px solid var(--border);color:var(--text);
+  padding:11px 20px;border-radius:12px;font-size:.85rem;
+  opacity:0;transition:.3s;z-index:99;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(0,255,157,.4)}
+#toast.err{border-color:rgba(255,84,112,.4)}
+
+@media(max-width:380px){
+  .logo{font-size:2.1rem}
+  .card{padding:22px 18px 20px}
+}
 </style>
 </head>
 <body>
-<main class="app">
-  <section class="card" aria-labelledby="title">
-    <header class="header">
-      <h1 class="logo" id="title">ComM3U</h1>
-      <p class="subtitle">Gerador de link M3U</p>
+
+<div class="app">
+  <main class="card">
+
+    <header class="topbar">
+      <button class="ghost" id="btnAdd">🔗 Adicionar</button>
+      <button class="ghost" id="btnSaved">💾 Salvo</button>
     </header>
-    <form class="form" id="generator">
-      <div class="field">
-        <label for="username">Usuário</label>
-        <input class="input" id="username" name="username" type="text" placeholder="Digite seu usuário" autocomplete="username" required>
+
+    <h1 class="logo">ComM3U</h1>
+    <p class="subtitle">Gerador de link M3U</p>
+
+    <div class="server-box">
+      <span class="tag">🖥️ Servidor:</span>
+      <span class="url" id="currentServer"></span>
+      <button id="btnChange" type="button">Alterar</button>
+    </div>
+
+    <div class="field">
+      <label for="username">Usuário</label>
+      <div class="input-wrap">
+        <input type="text" id="username" placeholder="Digite seu usuário" autocomplete="off" spellcheck="false">
       </div>
-      <div class="field">
-        <label for="password">Senha</label>
-        <input class="input" id="password" name="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+    </div>
+
+    <div class="field">
+      <label for="password">Senha</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="Digite sua senha" autocomplete="off" spellcheck="false">
+        <button class="eye" id="eyeBtn" type="button" title="Mostrar/Ocultar">👁️</button>
       </div>
-      <button class="btn" type="submit">Gerar link</button>
-    </form>
-    <section class="result" id="result" aria-live="polite">
-      <p class="result-title">Link gerado</p>
-      <textarea class="output" id="output" readonly aria-label="Link M3U gerado"></textarea>
-      <button class="copy" id="copy" type="button">Copiar link</button>
-      <a class="open-link" id="openLink" target="_blank" rel="noopener noreferrer">Abrir link</a>
-      <p class="status" id="status"></p>
-    </section>
-    <p class="notice"><strong>Privacidade:</strong> o link contém seu usuário e sua senha. Não compartilhe com outras pessoas. O endereço informado usa HTTP, que não criptografa os dados durante a conexão.</p>
-  </section>
-</main>
+    </div>
+
+    <button class="btn-neon" id="btnGenerate" type="button">♻️ Gerar</button>
+
+    <div class="result" id="result">
+      <label>🔗 Link gerado</label>
+      <div class="link-box">
+        <a class="link-text" id="linkText" target="_blank" rel="noopener"></a>
+        <button class="btn-copy" id="btnCopy" type="button">Copiar 📑</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <p class="support-title">Apoiar Criador (Bitcoin):</p>
+    <button class="btc" id="btcBtn" type="button" title="Clique para copiar">bc1qjne0x7vsyn4hx5mym5rm26k38ydjwx256scrn5</button>
+
+  </main>
+</div>
+
+<!-- Modal: Adicionar servidor -->
+<div class="modal" id="modalAdd">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>🔗 Adicionar Servidor</h2>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="row">
+      <input type="text" id="addInput" placeholder="https://exemplo.com" spellcheck="false">
+      <button class="btn-small" id="btnConfirmAdd">Add</button>
+    </div>
+    <p style="color:var(--muted);font-size:.75rem;margin-top:10px">Ex: https://weavenet.link</p>
+  </div>
+</div>
+
+<!-- Modal: Servidores salvos -->
+<div class="modal" id="modalSaved">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>💾 Servidores Salvos</h2>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="server-list" id="serverList"></div>
+    <button class="ghost" id="btnOpenAdd" style="width:100%;justify-content:center;margin-top:14px;padding:10px">🔗 Adicionar novo servidor</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
-const ENDPOINT = 'http://bestwayap.click/get.php';
-const form = document.getElementById('generator');
-const result = document.getElementById('result');
-const output = document.getElementById('output');
-const openLink = document.getElementById('openLink');
-const status = document.getElementById('status');
+(() => {
+  const BTC = 'bc1qjne0x7vsyn4hx5mym5rm26k38ydjwx256scrn5';
+  const DEFAULT_SERVER = 'https://weavenet.link';
+  const LS_SERVERS = 'comm3u_servers';
+  const LS_CURRENT = 'comm3u_current';
+  const $ = id => document.getElementById(id);
 
-form.addEventListener('submit', function (event) {
-  event.preventDefault();
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value;
-  if (!username || !password) return;
+  const el = {
+    username:$('username'), password:$('password'), eye:$('eyeBtn'),
+    generate:$('btnGenerate'), result:$('result'), linkText:$('linkText'),
+    copy:$('btnCopy'), btc:$('btcBtn'), currentServer:$('currentServer'),
+    btnAdd:$('btnAdd'), btnSaved:$('btnSaved'), btnChange:$('btnChange'),
+    modalAdd:$('modalAdd'), modalSaved:$('modalSaved'),
+    addInput:$('addInput'), confirmAdd:$('btnConfirmAdd'),
+    openAdd:$('btnOpenAdd'), serverList:$('serverList'), toast:$('toast')
+  };
 
-  const url = new URL(ENDPOINT);
-  url.searchParams.set('username', username);
-  url.searchParams.set('password', password);
-  const link = url.toString();
-
-  output.value = link;
-  openLink.href = link;
-  result.classList.add('show');
-  status.textContent = '';
-});
-
-document.getElementById('copy').addEventListener('click', async function () {
+  /* ---------- Armazenamento ---------- */
+  let servers, current;
   try {
-    await navigator.clipboard.writeText(output.value);
-    status.textContent = 'Link copiado!';
-  } catch (error) {
-    output.focus();
-    output.select();
-    const copied = document.execCommand('copy');
-    status.textContent = copied ? 'Link copiado!' : 'Selecione e copie o link manualmente.';
+    servers = JSON.parse(localStorage.getItem(LS_SERVERS));
+    current = localStorage.getItem(LS_CURRENT);
+  } catch(e){ servers = null; }
+  if (!Array.isArray(servers) || !servers.length) servers = [DEFAULT_SERVER];
+  if (!current || !servers.includes(current)) current = servers[0];
+
+  const persist = () => {
+    localStorage.setItem(LS_SERVERS, JSON.stringify(servers));
+    localStorage.setItem(LS_CURRENT, current);
+  };
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  const toast = (msg, type='') => {
+    el.toast.textContent = msg;
+    el.toast.className = 'show ' + type;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.className = '', 2200);
+  };
+
+  /* ---------- Copiar ---------- */
+  const copyText = async (text, msg) => {
+    try { await navigator.clipboard.writeText(text); }
+    catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(_){}
+      ta.remove();
+    }
+    toast(msg, 'ok');
+  };
+
+  /* ---------- Gerar link ---------- */
+  const markError = i => { i.classList.add('error'); setTimeout(()=>i.classList.remove('error'), 600); };
+
+  const generate = () => {
+    const user = el.username.value.trim();
+    const pass = el.password.value.trim();
+    if (!user && !pass){ toast('Preencha usuário e senha','err'); markError(el.username); markError(el.password); return; }
+    if (!user){ toast('Digite o usuário','err'); markError(el.username); el.username.focus(); return; }
+    if (!pass){ toast('Digite a senha','err'); markError(el.password); el.password.focus(); return; }
+
+    const link = `${current}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+    el.linkText.textContent = link;
+    el.linkText.href = link;
+    el.result.classList.add('show');
+    toast('✅ Link gerado com sucesso!','ok');
+  };
+
+  el.generate.addEventListener('click', generate);
+  [el.username, el.password].forEach(i => i.addEventListener('keydown', e => { if(e.key==='Enter') generate(); }));
+
+  el.copy.addEventListener('click', () => {
+    if (el.linkText.textContent) copyText(el.linkText.textContent, '📑 Link copiado!');
+  });
+
+  /* ---------- Olho (mostrar senha) ---------- */
+  el.eye.addEventListener('click', () => {
+    const hide = el.password.type === 'password';
+    el.password.type = hide ? 'text' : 'password';
+    el.eye.textContent = hide ? '🙈' : '👁️';
+  });
+
+  /* ---------- Bitcoin ---------- */
+  el.btc.addEventListener('click', () => copyText(BTC, '₿ Endereço Bitcoin copiado!'));
+
+  /* ---------- Modais ---------- */
+  const closeModals = () => { el.modalAdd.classList.remove('open'); el.modalSaved.classList.remove('open'); };
+  const openSaved  = () => { renderSaved(); el.modalSaved.classList.add('open'); };
+  const openAdd    = () => { el.modalAdd.classList.add('open'); setTimeout(()=>el.addInput.focus(), 60); };
+
+  el.btnAdd.addEventListener('click', openAdd);
+  el.btnSaved.addEventListener('click', openSaved);
+  el.btnChange.addEventListener('click', openSaved);
+  el.openAdd.addEventListener('click', () => { closeModals(); openAdd(); });
+
+  document.querySelectorAll('.modal').forEach(m =>
+    m.addEventListener('click', e => { if(e.target === m) closeModals(); }));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModals(); });
+
+  /* ---------- Lista de salvos ---------- */
+  function renderSaved(){
+    el.serverList.innerHTML = '';
+    servers.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'server-item' + (s === current ? ' active' : '');
+
+      const dot = document.createElement('span'); dot.className = 'dot';
+      const url = document.createElement('span'); url.className = 's-url'; url.textContent = s;
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕'; del.title = 'Remover';
+      item.append(dot, url, del);
+
+      item.addEventListener('click', () => {
+        current = s; persist();
+        el.currentServer.textContent = current;
+        renderSaved();
+        toast('🖥️ Servidor selecionado!','ok');
+        setTimeout(closeModals, 450);
+      });
+
+      del.addEventListener('click', e => {
+        e.stopPropagation();
+        servers = servers.filter(x => x !== s);
+        if (!servers.length) servers = [DEFAULT_SERVER];
+        if (!servers.includes(current)) current = servers[0];
+        persist();
+        el.currentServer.textContent = current;
+        renderSaved();
+        toast('🗑️ Servidor removido','ok');
+      });
+
+      el.serverList.appendChild(item);
+    });
   }
-});
+
+  /* ---------- Adicionar servidor ---------- */
+  const normalize = u => {
+    u = u.trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u.replace(/\/+$/, '');
+  };
+
+  const addServer = () => {
+    const u = normalize(el.addInput.value);
+    if (!u || !/^https?:\/\/.+\..+/i.test(u)){ toast('⚠️ Digite um link válido','err'); return; }
+    if (servers.includes(u)){ toast('Este servidor já está salvo','err'); return; }
+    servers.push(u);
+    current = u; persist();
+    el.currentServer.textContent = current;
+    el.addInput.value = '';
+    closeModals();
+    renderSaved();
+    toast('✅ Servidor adicionado!','ok');
+  };
+
+  el.confirmAdd.addEventListener('click', addServer);
+  el.addInput.addEventListener('keydown', e => { if(e.key==='Enter') addServer(); });
+
+  /* ---------- Init ---------- */
+  el.currentServer.textContent = current;
+  persist();
+})();
 </script>
 </body>
 </html>
